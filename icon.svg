@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192">
+  <rect width="192" height="192" rx="42" fill="#060a12"/>
+  <rect x="16" y="16" width="160" height="160" rx="30" fill="#0d1520"/>
+  <!-- Foot shape simplified -->
+  <ellipse cx="96" cy="110" rx="38" ry="28" fill="#34d399"/>
+  <ellipse cx="68" cy="85" rx="10" ry="14" fill="#34d399"/>
+  <ellipse cx="82" cy="78" rx="9" ry="13" fill="#34d399"/>
+  <ellipse cx="96" cy="76" rx="9" ry="13" fill="#34d399"/>
+  <ellipse cx="110" cy="79" rx="8" ry="11" fill="#34d399"/>
+  <ellipse cx="122" cy="84" rx="7" ry="9" fill="#34d399"/>
+  <!-- Pulse line -->
+  <polyline points="40,145 60,145 70,125 80,160 90,135 100,145 120,145 130,130 140,145 160,145"
+    fill="none" stroke="#818cf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

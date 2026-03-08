@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+
+<!-- PWA / iOS native feel -->
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black"/>
+<meta name="apple-mobile-web-app-title" content="AchillesRehab"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#060a12"/>
+<link rel="manifest" href="manifest.json"/>
+
+<!-- iOS icons -->
+<link rel="apple-touch-icon" href="icon-180.png"/>
+<link rel="apple-touch-startup-image" href="splash.png"/>
+
+<title>AchillesRehab</title>
+<style>
+/* ── Reset & base ─────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{background:#060a12;height:100%;height:-webkit-fill-available;}
+body{
+  background:#060a12;
+  color:#e8edf5;
+  font-family:-apple-system,'SF Pro Text','Helvetica Neue',sans-serif;
+  height:100%;
+  height:-webkit-fill-available;
+  overflow:hidden;
+  -webkit-user-select:none;
+  user-select:none;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+input{font-family:inherit;}
+::-webkit-scrollbar{display:none;}
+
+/* ── Layout shell ─────────────────────────────────────── */
+#shell{
+  display:flex;
+  flex-direction:column;
+  height:100%;
+  height:-webkit-fill-available;
+  max-width:430px;
+  margin:0 auto;
+  position:relative;
+}
+
+/* ── Header ───────────────────────────────────────────── */
+#hdr{
+  flex-shrink:0;
+  background:#060a12;
+  border-bottom:1px solid #1a2535;
+  padding:12px 20px;
+  padding-top:calc(12px + env(safe-area-inset-top));
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+/* ── Scroll area ──────────────────────────────────────── */
+#main{
+  flex:1;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+  min-height:0;
+}
+
+/* ── Bottom nav ───────────────────────────────────────── */
+#nav{
+  flex-shrink:0;
+  background:#060a12;
+  border-top:1px solid #1a2535;
+  display:flex;
+  padding-bottom:env(safe-area-inset-bottom,8px);
+  min-height:56px;
+}
+.nav-btn{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+  padding:10px 0 8px;
+  background:none;
+  border:none;
+}
+.nav-icon{font-size:22px;line-height:1;}
+.nav-lbl{font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;}
+
+/* ── Cards & common ───────────────────────────────────── */
+.page{padding:16px;padding-bottom:20px;}
+.card{background:#0d1520;border:1px solid #1a2535;border-radius:16px;padding:16px;margin-bottom:12px;}
+.sec-title{font-size:10px;font-weight:700;color:#4a5568;text-transform:uppercase;letter-spacing:.12em;margin-bottom:12px;}
+.row{display:flex;gap:8px;}
+
+/* ── Buttons ──────────────────────────────────────────── */
+.btn{
+  width:100%;border:none;font-size:15px;font-weight:800;
+  padding:16px 20px;border-radius:14px;letter-spacing:.04em;
+  cursor:pointer;font-family:inherit;
+  -webkit-appearance:none;
+}
+.btn-primary{background:linear-gradient(135deg,#3730a3,#6d28d9);color:#fff;}
+.btn-green  {background:linear-gradient(135deg,#065f46,#059669);color:#fff;}
+.btn-orange {background:linear-gradient(135deg,#7c2d12,#c2410c);color:#fff;}
+.btn-outline{background:transparent;border:1px solid #1a2535;color:#4a5568;}
+
+/* ── Stat box ─────────────────────────────────────────── */
+.stat-box{flex:1;background:#0d1520;border-radius:14px;padding:12px 6px;text-align:center;border:1px solid;}
+.stat-val{font-size:22px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;}
+.stat-lbl{font-size:9px;color:#4a5568;text-transform:uppercase;letter-spacing:.1em;margin-top:4px;}
+
+/* ── Chips ────────────────────────────────────────────── */
+.chip{display:inline-block;font-size:10px;padding:3px 8px;border-radius:20px;font-weight:700;margin:2px;}
+
+/* ── Calendar ─────────────────────────────────────────── */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.cal-cell{aspect-ratio:1;border-radius:8px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;border:1px solid #1a2535;}
+
+/* ── Session ──────────────────────────────────────────── */
+#session-wrap{
+  display:none;
+  flex-direction:column;
+  position:fixed;
+  top:0;left:0;right:0;bottom:0;
+  background:#060a12;
+  z-index:500;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+}
+#session-wrap.visible{display:flex;}
+
+/* ── Range input ──────────────────────────────────────── */
+input[type=range]{
+  -webkit-appearance:none;appearance:none;
+  width:100%;height:6px;border-radius:3px;
+  background:#2d3748;outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:28px;height:28px;
+  border-radius:14px;background:#818cf8;cursor:pointer;
+}
+
+/* ── Tip box ──────────────────────────────────────────── */
+.tip-box{
+  background:#130f00;border:1px solid rgba(251,191,36,.15);
+  border-radius:10px;padding:10px 14px;
+  font-size:12px;color:#fbbf24;line-height:1.6;
+}
+
+/* ── Rest box ─────────────────────────────────────────── */
+.rest-box{
+  background:#0d1520;border:1px solid #1a2535;
+  border-radius:14px;padding:24px;text-align:center;
+}
+</style>
+</head>
+<body>
+
+<!-- ── App Shell ─────────────────────────────────────────── -->
+<div id="shell">
+  <!-- Header -->
+  <div id="hdr">
+    <div style="display:flex;gap:10px;align-items:center;">
+      <span style="font-size:24px;">🦶</span>
+      <div>
+        <div style="font-size:15px;font-weight:800;letter-spacing:-.02em;">AchillesRehab</div>
+        <div id="hdr-sub" style="font-size:10px;color:#4a5568;"></div>
+      </div>
+    </div>
+    <div id="hdr-badge" style="font-size:10px;padding:4px 10px;border-radius:20px;font-weight:700;"></div>
+  </div>
+
+  <!-- Main scroll -->
+  <div id="main"></div>
+
+  <!-- Bottom nav -->
+  <nav id="nav">
+    <button class="nav-btn" onclick="goTab('home')">
+      <span class="nav-icon" id="ni-home">⌂</span>
+      <span class="nav-lbl" id="nl-home">Home</span>
+    </button>
+    <button class="nav-btn" onclick="goTab('plan')">
+      <span class="nav-icon" id="ni-plan">◈</span>
+      <span class="nav-lbl" id="nl-plan">Plan</span>
+    </button>
+    <button class="nav-btn" onclick="goTab('cal')">
+      <span class="nav-icon" id="ni-cal">▦</span>
+      <span class="nav-lbl" id="nl-cal">Calendar</span>
+    </button>
+    <button class="nav-btn" onclick="goTab('stats')">
+      <span class="nav-icon" id="ni-stats">↗</span>
+      <span class="nav-lbl" id="nl-stats">Stats</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ── Session overlay ───────────────────────────────────── -->
+<div id="session-wrap"></div>
+
+<script>
+'use strict';
+
+// ── DATA ─────────────────────────────────────────────────────────────────────
+const PHASES=[
+  {id:1,name:"Phase 1",sub:"Isometric Loading",   weeks:"Wk 1–2",  color:"#34d399"},
+  {id:2,name:"Phase 2",sub:"Slow Isotonic",        weeks:"Wk 3–5",  color:"#22d3ee"},
+  {id:3,name:"Phase 3",sub:"Progressive Load",     weeks:"Wk 6–9",  color:"#a78bfa"},
+  {id:4,name:"Phase 4",sub:"High Load & Function", weeks:"Wk 10–12",color:"#fb923c"},
+];
+
+const EXDB={
+  1:[
+    {id:"iso_seated",    name:"Seated Isometric Press",  desc:"Sit with foot flat. Press ball of foot firmly into the floor and hold — no movement, just pure contraction.",          reps:5, sets:3,hold:45,tip:"Aim for ~70% effort. Pain up to 3/10 is acceptable — isometrics naturally reduce tendon pain."},
+    {id:"towel_stretch", name:"Towel Calf Stretch",       desc:"Sit with leg extended. Loop a towel around your foot and gently pull toes toward you until you feel a mild calf stretch.", reps:3, sets:2,hold:30,tip:"Never force the stretch. A gentle pull is all you need at this stage."},
+    {id:"ankle_circles", name:"Ankle Circles",            desc:"Lift your foot slightly off the ground. Rotate the ankle slowly — 10 clockwise, then 10 counterclockwise.",            reps:10,sets:2,hold:0, tip:"Move slowly through the full pain-free range. Stop immediately if sharp pain occurs."},
+  ],
+  2:[
+    {id:"double_raise",  name:"Double Leg Heel Raise",    desc:"Feet hip-width apart. Rise onto toes slowly (2s up), pause at top, then lower slowly (3s down). Touch wall lightly for balance.", reps:15,sets:3,hold:0, tip:"The slow lowering phase (eccentric) is the most important part — this is what heals the tendon."},
+    {id:"seated_raise",  name:"Seated Calf Raise",        desc:"Sit with knees at 90°. Rise onto toes, pause, then lower slowly. Place a weight on your knees to increase load.",       reps:15,sets:3,hold:0, tip:"Targets the soleus — the deeper calf muscle that attaches closest to the heel bone."},
+    {id:"str_stretch",   name:"Straight-Knee Stretch",    desc:"Hands on wall, affected leg back with heel flat on floor. Lean forward until you feel a stretch in the upper calf.",    reps:3, sets:2,hold:30,tip:"Keep the heel firmly planted throughout. This stretches the gastrocnemius muscle."},
+    {id:"bent_stretch",  name:"Bent-Knee Calf Stretch",   desc:"Same position as above, but bend the back knee slightly while pressing heel firmly into the floor.",                     reps:3, sets:2,hold:30,tip:"This version targets the soleus and Achilles more directly. Often more beneficial."},
+  ],
+  3:[
+    {id:"single_raise",  name:"Single Leg Heel Raise",    desc:"Balance on one foot near a wall. Rise slowly (2s up), pause, lower very slowly (4s down). Use one finger on wall only.", reps:12,sets:3,hold:0, tip:"The 4-second lowering is critical. If you can't control the descent, lower on two feet for now."},
+    {id:"ecc_drop",      name:"Eccentric Heel Drop",      desc:"Stand with toes on a step edge. Rise on two feet, transfer weight to one foot, then slowly lower the heel below step level.", reps:15,sets:3,hold:0, tip:"Classic Alfredson protocol. Pain up to 5/10 is acceptable. Reduce range if pain exceeds this."},
+    {id:"hip_abd",       name:"Hip Abduction",            desc:"Lie on your side with toes pointing forward. Lift the top leg to ~30°, hold 1 second, lower slowly. Do both sides.",      reps:15,sets:3,hold:0, tip:"Weak hips increase Achilles tendon stress. This exercise helps the entire kinetic chain."},
+  ],
+  4:[
+    {id:"wt_raise",      name:"Weighted Heel Raise",      desc:"Hold a dumbbell or loaded backpack. Perform a single leg heel raise with slow, fully controlled movement.",              reps:8, sets:4,hold:0, tip:"Start with 5–10% of bodyweight. Increase load by 10% only when all sets feel easy."},
+    {id:"step_raise",    name:"Full Range Step Raise",    desc:"Single leg on step edge. Lower heel fully below step (full dorsiflexion), then rise all the way onto toes. Full control.", reps:12,sets:3,hold:0, tip:"Full range of motion maximises tendon loading stimulus — the most effective exercise at this stage."},
+    {id:"mini_squat",    name:"Single Leg Mini Squat",    desc:"Stand on one leg with a soft knee. Hinge at the hip and lower ~30°, then return to standing. Keep knee tracking over toes.", reps:10,sets:3,hold:0, tip:"Builds the functional strength needed to safely return to running and sport."},
+  ],
+};
+
+const ALL_EX=Object.values(EXDB).flat();
+const getEx=id=>ALL_EX.find(e=>e.id===id);
+const buildPlan=ph=>(EXDB[ph]||[]).map(e=>({id:e.id,reps:e.reps,sets:e.sets}));
+
+// ── UTILS ─────────────────────────────────────────────────────────────────────
+const today=()=>new Date().toISOString().slice(0,10);
+const fmtDate=ds=>new Date(ds+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
+const dowL=ds=>new Date(ds+"T12:00:00").toLocaleDateString("en-US",{weekday:"short"}).slice(0,1);
+const painHue=p=>Math.round(120-p*12);
+const painCol=p=>`hsl(${painHue(p)},65%,52%)`;
+const painBg=p=>`hsl(${painHue(p)},60%,12%)`;
+const painBorder=p=>`hsl(${painHue(p)},60%,25%)`;
+const h=document.getElementById.bind(document);
+const el=(tag,style='',html='')=>{const e=document.createElement(tag);e.style.cssText=style;e.innerHTML=html;return e;};
+
+function calcStreak(log){
+  let s=0; const d=new Date();
+  for(let i=0;i<365;i++){
+    const ds=d.toISOString().slice(0,10);
+    if(log[ds]?.done){s++;d.setDate(d.getDate()-1);}else break;
+  }
+  return s;
+}
+
+function last7(log){
+  return Array.from({length:7},(_,i)=>{
+    const d=new Date();d.setDate(d.getDate()-(6-i));
+    const ds=d.toISOString().slice(0,10);
+    return{label:dowL(ds),pain:log[ds]?.pain??null};
+  });
+}
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+const KEY='ar_pwa_v1';
+const DATA_VERSION=3; // bump when schema changes
+
+function migrateS(s){
+  // Ensure all required fields exist regardless of which version was stored
+  if(!s.phase||s.phase<1||s.phase>4) s.phase=1;
+  if(!s.log||typeof s.log!=='object') s.log={};
+  if(!s.prog||typeof s.prog!=='object') s.prog={};
+  // Rebuild plan if missing or has wrong exercises for current phase
+  const expectedIds=(EXDB[s.phase]||[]).map(e=>e.id);
+  const currentIds=(s.plan||[]).map(p=>p.id);
+  const planValid=expectedIds.every(id=>currentIds.includes(id));
+  if(!s.plan||!planValid){
+    // Preserve any custom reps the user already had
+    const oldReps={};
+    (s.plan||[]).forEach(p=>{oldReps[p.id]=p.reps;});
+    s.plan=buildPlan(s.phase).map(p=>({...p,reps:oldReps[p.id]||p.reps}));
+  }
+  // Sanitise log entries
+  Object.keys(s.log).forEach(ds=>{
+    const entry=s.log[ds];
+    if(typeof entry.pain!=='number') entry.pain=5;
+    entry.pain=Math.max(0,Math.min(10,entry.pain));
+    if(!Array.isArray(entry.exercises)) entry.exercises=[];
+  });
+  s._version=DATA_VERSION;
+  return s;
+}
+
+function loadS(){
+  // Try current key first
+  try{
+    const r=localStorage.getItem(KEY);
+    if(r){const parsed=JSON.parse(r);return migrateS(parsed);}
+  }catch(e){}
+  // Try legacy key (ar_v3 from old HTML version)
+  try{
+    const legacy=localStorage.getItem('ar_v3');
+    if(legacy){
+      console.log('Migrating data from legacy key ar_v3');
+      const parsed=JSON.parse(legacy);
+      const migrated=migrateS(parsed);
+      saveS(migrated); // save under new key
+      return migrated;
+    }
+  }catch(e){}
+  return migrateS({phase:1,log:{},plan:buildPlan(1),prog:{}});
+}
+function saveS(s){try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}}
+let S=loadS();
+
+// ── HEADER ────────────────────────────────────────────────────────────────────
+function updateHeader(){
+  const p=PHASES[S.phase-1];
+  h('hdr-sub').textContent=`${p.name} · ${p.sub}`;
+  const b=h('hdr-badge');
+  b.textContent=p.weeks;
+  b.style.cssText=`font-size:10px;padding:4px 10px;border-radius:20px;font-weight:700;
+    background:${p.color}18;color:${p.color};border:1px solid ${p.color}30;`;
+}
+
+// ── TABS ──────────────────────────────────────────────────────────────────────
+let currentTab='home';
+const TABS=['home','plan','cal','stats'];
+
+function goTab(tab){
+  currentTab=tab;
+  TABS.forEach(t=>{
+    const active=t===tab;
+    h('ni-'+t).style.color=active?'#818cf8':'#4a5568';
+    h('nl-'+t).style.color=active?'#818cf8':'#4a5568';
+  });
+  render();
+}
+
+function render(){
+  updateHeader();
+  const m=h('main');
+  m.scrollTop=0;
+  if(currentTab==='home') renderHome(m);
+  else if(currentTab==='plan') renderPlan(m);
+  else if(currentTab==='cal')  renderCal(m);
+  else if(currentTab==='stats') renderStats(m);
+}
+
+// ── CHIPS & HELPERS ───────────────────────────────────────────────────────────
+function chip(label,color){
+  return `<span class="chip" style="background:${color}18;color:${color};border:1px solid ${color}28;">${label}</span>`;
+}
+
+function statBox(label,value,color){
+  return `<div class="stat-box" style="border-color:${color}28;">
+    <div class="stat-val" style="color:${color};">${value}</div>
+    <div class="stat-lbl">${label}</div>
+  </div>`;
+}
+
+function painChart(data){
+  const bars=data.map(d=>{
+    const h=d.pain!==null?Math.max(6,(d.pain/10)*48):3;
+    const bg=d.pain!==null?painCol(d.pain):'#2d3748';
+    return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;">
+      <div style="width:100%;height:${h}px;background:${bg};border-radius:3px;"></div>
+      <div style="font-size:8px;color:#4a5568;text-transform:uppercase;">${d.label}</div>
+    </div>`;
+  }).join('');
+  return `<div style="display:flex;align-items:flex-end;gap:4px;height:60px;margin-top:8px;">${bars}</div>`;
+}
+
+// ── HOME ──────────────────────────────────────────────────────────────────────
+function renderHome(m){
+  const td=today(),done=S.log[td]?.done||false;
+  const resumeSnap=loadSession_state();
+  const resumeBanner=resumeSnap?`
+    <div style="background:linear-gradient(135deg,#1e1040,#2d1b69);border:1px solid #6d28d9;
+      border-radius:16px;padding:16px;margin-bottom:12px;cursor:pointer;" onclick="resumeSession()">
+      <div style="font-size:10px;color:#a78bfa;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;">
+        ⏸ Session In Progress
+      </div>
+      <div style="font-size:16px;font-weight:800;margin-bottom:10px;line-height:1.3;">
+        You left during ${resumeSnap.exercises[resumeSnap.step]?.name||'exercise'}
+        <span style="font-weight:400;color:#a78bfa;"> · Set ${resumeSnap.set}/${resumeSnap.exercises[resumeSnap.step]?.sets||'?'}</span>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary" style="padding:12px;font-size:13px;" onclick="event.stopPropagation();resumeSession()">
+          ▶ Resume Session
+        </button>
+        <button style="flex:0 0 auto;padding:12px 16px;border-radius:14px;border:1px solid #6d28d9;
+          color:#a78bfa;background:transparent;font-size:13px;font-weight:700;"
+          onclick="event.stopPropagation();clearSession_state();renderHome(document.getElementById('main'))">
+          ✕
+        </button>
+      </div>
+    </div>`:'';
+  const logs=Object.values(S.log);
+  const streak=calcStreak(S.log);
+  const sessions=logs.filter(l=>l.done).length;
+  const avgPain=logs.length?(logs.reduce((a,l)=>a+(l.pain||5),0)/logs.length).toFixed(1):'—';
+  const l7=last7(S.log);
+  const ph=PHASES[S.phase-1];
+  const canAdvance=sessions>=5&&S.phase<4;
+
+  const todayCard=done
+    ?`<div class="card" style="background:linear-gradient(135deg,#022c22,#064e3b);border-color:#065f46;">
+        <div style="font-size:10px;color:#6ee7b7;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;">✓ Completed</div>
+        <div style="font-size:20px;font-weight:800;margin-bottom:10px;line-height:1.2;">Great work. Rest & recover.</div>
+        <div style="font-size:12px;color:#6ee7b7;">Pain logged: ${S.log[td].pain}/10 · Plan updated</div>
+      </div>`
+    :`<div class="card" style="background:linear-gradient(135deg,#0f0a2e,#1e1552);border-color:#3730a3;">
+        <div style="font-size:10px;color:#a5b4fc;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;">Today's Session</div>
+        <div style="font-size:20px;font-weight:800;margin-bottom:16px;line-height:1.2;">Ready to train?</div>
+        <button class="btn btn-primary" onclick="startSession()">START SESSION →</button>
+      </div>`;
+
+  const roadmap=PHASES.map(p=>{
+    const active=p.id===S.phase,past=p.id<S.phase;
+    const col=active?'#e8edf5':past?'#718096':'#2d3748';
+    const badge=past?`<span style="color:#34d399;font-size:11px;">✓</span>`
+               :active?`<span style="font-size:9px;font-weight:700;color:${p.color};">ACTIVE</span>`:'';
+    return `<div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:8px;height:8px;border-radius:4px;flex-shrink:0;background:${p.id<=S.phase?p.color:'#2d3748'};"></div>
+      <div style="flex:1;">
+        <span style="font-size:12px;font-weight:${active?700:400};color:${col};">${p.name}: ${p.sub}</span>
+        <span style="font-size:10px;color:#4a5568;margin-left:6px;">${p.weeks}</span>
+      </div>${badge}
+    </div>`;
+  }).join('');
+
+  const exPreview=S.plan.map((p,i)=>{
+    const ex=getEx(p.id);if(!ex)return'';
+    return `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #1a2535;">
+      <div style="width:28px;height:28px;border-radius:14px;background:#2d3748;display:flex;align-items:center;
+        justify-content:center;font-size:11px;color:#4a5568;font-weight:700;flex-shrink:0;">${i+1}</div>
+      <div style="flex:1;">
+        <div style="font-size:12px;font-weight:700;">${ex.name}</div>
+        <div style="font-size:10px;color:#4a5568;">${p.sets} sets × ${p.reps} ${ex.hold>0?`× ${ex.hold}s hold`:'reps'}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  m.innerHTML=`<div class="page">
+    ${resumeBanner}
+    ${todayCard}
+    <div class="row" style="margin-bottom:12px;">
+      ${statBox('Streak',streak+'d','#34d399')}
+      ${statBox('Sessions',sessions,'#22d3ee')}
+      ${statBox('Avg Pain',avgPain,'#fb923c')}
+    </div>
+    <div class="card">
+      <div class="sec-title">Pain — Last 7 Days</div>
+      ${painChart(l7)}
+      <div style="display:flex;justify-content:space-between;margin-top:10px;">
+        ${[['#34d399','Low 0–3'],['#fbbf24','Med 4–6'],['#f87171','High 7–10']].map(([c,l])=>
+          `<div style="display:flex;align-items:center;gap:4px;">
+            <div style="width:6px;height:6px;border-radius:3px;background:${c};"></div>
+            <span style="font-size:9px;color:#4a5568;">${l}</span>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="sec-title">Rehab Roadmap</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">${roadmap}</div>
+      ${canAdvance?`<button class="btn btn-outline" onclick="advancePhase()"
+        style="margin-top:14px;border-color:${ph.color};color:${ph.color};">
+        Advance to ${PHASES[S.phase].name} →</button>`:''}
+    </div>
+    <div class="card">
+      <div class="sec-title">Today's Exercises</div>
+      ${exPreview}
+    </div>
+  </div>`;
+}
+
+// ── PLAN ──────────────────────────────────────────────────────────────────────
+let openExId=null;
+function renderPlan(m){
+  const cards=S.plan.map((p,i)=>{
+    const ex=getEx(p.id);if(!ex)return'';
+    const isOpen=openExId===ex.id;
+    const chips=chip(`${p.sets} sets`,'#818cf8')+chip(`${p.reps} reps`,'#22d3ee')+(ex.hold?chip(`${ex.hold}s hold`,'#fb923c'):'');
+    const inner=isOpen?`
+      <div style="margin-top:14px;padding-top:14px;border-top:1px solid #1a2535;">
+        <div class="tip-box" style="margin-bottom:12px;">💡 ${ex.tip}</div>
+        <div style="font-size:11px;color:#4a5568;margin-bottom:10px;">How does this feel?</div>
+        <div style="display:flex;gap:10px;">
+          <button onclick="adjEx('${ex.id}','easier')"
+            style="flex:1;padding:10px 0;border-radius:10px;border:1px solid #34d399;color:#34d399;
+              font-size:12px;font-weight:700;background:transparent;" id="adj-easier-${ex.id}">↓ Too Hard</button>
+          <button onclick="adjEx('${ex.id}','harder')"
+            style="flex:1;padding:10px 0;border-radius:10px;border:1px solid #fb923c;color:#fb923c;
+              font-size:12px;font-weight:700;background:transparent;" id="adj-harder-${ex.id}">↑ Too Easy</button>
+        </div>
+      </div>`:'';
+    return `<div class="card" style="border-color:${isOpen?'#818cf8':'#1a2535'};">
+      <div onclick="toggleEx('${ex.id}')" style="cursor:pointer;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+          <div style="flex:1;padding-right:8px;">
+            <div style="font-size:13px;font-weight:700;margin-bottom:4px;">${ex.name}</div>
+            <div style="font-size:11px;color:#4a5568;line-height:1.5;">${ex.desc}</div>
+          </div>
+          <span style="color:#4a5568;flex-shrink:0;font-size:14px;">${isOpen?'▲':'▼'}</span>
+        </div>
+        <div>${chips}</div>
+      </div>${inner}
+    </div>`;
+  }).join('');
+
+  m.innerHTML=`<div class="page">
+    <div style="font-size:20px;font-weight:800;margin-bottom:4px;">Training Plan</div>
+    <div style="font-size:12px;color:#4a5568;margin-bottom:16px;line-height:1.5;">
+      Tap to expand. Plan adapts after every session based on your pain rating.
+    </div>
+    ${cards}
+    <div class="card" style="background:#080e1a;">
+      <div style="font-size:11px;color:#4a5568;line-height:1.7;">
+        <strong style="color:#64748b;">Evidence base:</strong> Alfredson eccentric protocol + Silbernagel
+        pain-monitoring model. Pain ≥7 reduces load 20%. Pain ≤2 adds 2 reps. Pain 3–6 holds steady.
+      </div>
+    </div>
+  </div>`;
+}
+
+function toggleEx(id){openExId=openExId===id?null:id;renderPlan(h('main'));}
+
+function adjEx(id,dir){
+  S.plan=S.plan.map(p=>p.id===id?{...p,reps:dir==='easier'?Math.max(4,p.reps-3):Math.min(30,p.reps+3)}:p);
+  saveS(S);
+  // Flash feedback
+  const btn=document.getElementById(`adj-${dir}-${id}`);
+  if(btn){btn.textContent='✓ Updated!';setTimeout(()=>renderPlan(h('main')),900);}
+}
+
+// ── CALENDAR ──────────────────────────────────────────────────────────────────
+let calY=new Date().getFullYear(), calM=new Date().getMonth();
+function renderCal(m){
+  const td=today();
+  const first=new Date(calY,calM,1).getDay();
+  const days=new Date(calY,calM+1,0).getDate();
+  const mk=`${calY}-${String(calM+1).padStart(2,'0')}`;
+  const mLogs=Object.entries(S.log).filter(([ds])=>ds.startsWith(mk));
+  const mSess=mLogs.filter(([,l])=>l.done).length;
+  const mAvg=mLogs.length?(mLogs.reduce((a,[,l])=>a+(l.pain||5),0)/mLogs.length).toFixed(1):'—';
+
+  const dayHdrs=['S','M','T','W','T','F','S'].map(d=>
+    `<div style="text-align:center;font-size:10px;color:#4a5568;font-weight:700;padding:4px 0;">${d}</div>`
+  ).join('');
+
+  const blanks=Array.from({length:first},(_,i)=>`<div key="e${i}"></div>`).join('');
+
+  const cells=Array.from({length:days},(_,i)=>{
+    const d=i+1;
+    const ds=`${calY}-${String(calM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const log=S.log[ds];
+    const isToday=ds===td,done=log?.done,pain=log?.pain;
+    const bg=done?'#022c22':isToday?'#0f0a2e':'transparent';
+    const border=isToday?'#818cf8':done?'#065f46':'#1a2535';
+    const col=isToday?'#818cf8':done?'#34d399':'#4a5568';
+    const dot=done?`<div style="width:4px;height:4px;border-radius:2px;background:${painCol(pain||5)};"></div>`:'';
+    return `<div class="cal-cell" style="background:${bg};border-color:${border};">
+      <div style="font-size:11px;font-weight:${isToday?700:400};color:${col};">${d}</div>${dot}
+    </div>`;
+  }).join('');
+
+  const legend=[['#34d399','Low 0–3'],['#fbbf24','Med 4–6'],['#f87171','High 7–10']].map(([c,l])=>
+    `<div style="display:flex;align-items:center;gap:4px;">
+      <div style="width:6px;height:6px;border-radius:3px;background:${c};"></div>
+      <span style="font-size:9px;color:#4a5568;">${l}</span>
+    </div>`
+  ).join('');
+
+  m.innerHTML=`<div class="page">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <button onclick="calNav(-1)" style="background:#0d1520;border:1px solid #1a2535;
+        color:#e8edf5;font-size:18px;padding:6px 14px;border-radius:10px;">‹</button>
+      <div style="font-size:15px;font-weight:700;">
+        ${new Date(calY,calM,1).toLocaleDateString('en-US',{month:'long',year:'numeric'})}
+      </div>
+      <button onclick="calNav(1)" style="background:#0d1520;border:1px solid #1a2535;
+        color:#e8edf5;font-size:18px;padding:6px 14px;border-radius:10px;">›</button>
+    </div>
+    <div class="cal-grid">${dayHdrs}${blanks}${cells}</div>
+    <div style="display:flex;gap:14px;justify-content:center;margin-top:14px;flex-wrap:wrap;">${legend}</div>
+    <div class="card" style="margin-top:16px;">
+      <div class="sec-title">This Month</div>
+      <div style="display:flex;gap:24px;">
+        <div><div style="font-size:28px;font-weight:900;color:#34d399;">${mSess}</div><div style="font-size:10px;color:#4a5568;">sessions</div></div>
+        <div><div style="font-size:28px;font-weight:900;color:#fb923c;">${mAvg}</div><div style="font-size:10px;color:#4a5568;">avg pain</div></div>
+        <div><div style="font-size:28px;font-weight:900;color:#22d3ee;">${calcStreak(S.log)}d</div><div style="font-size:10px;color:#4a5568;">streak</div></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function calNav(dir){
+  calM+=dir;
+  if(calM>11){calM=0;calY++;}
+  if(calM<0){calM=11;calY--;}
+  renderCal(h('main'));
+}
+
+// ── STATS ─────────────────────────────────────────────────────────────────────
+function renderStats(m){
+  const done=Object.entries(S.log).filter(([,l])=>l.done).sort(([a],[b])=>b.localeCompare(a));
+  const streak=calcStreak(S.log);
+  const avgPain=done.length?(done.reduce((a,[,l])=>a+(l.pain||5),0)/done.length).toFixed(1):'—';
+  const pc=PHASES[S.phase-1];
+
+  const exHist=Object.entries(S.prog||{}).map(([id,data])=>{
+    const ex=getEx(id);if(!ex)return'';
+    const dots=data.dates.slice(-21).map(()=>`<div style="width:8px;height:8px;border-radius:2px;background:#34d399;opacity:.6;"></div>`).join('');
+    return `<div style="margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid #1a2535;">
+      <div style="font-size:12px;font-weight:700;margin-bottom:4px;">${ex.name}</div>
+      <div style="display:flex;gap:12px;margin-bottom:6px;">
+        <span style="font-size:10px;color:#34d399;">${data.dates.length}× done</span>
+        <span style="font-size:10px;color:#22d3ee;">${data.reps} reps now</span>
+      </div>
+      <div style="display:flex;gap:3px;flex-wrap:wrap;">${dots}</div>
+    </div>`;
+  }).join('')||`<div style="font-size:12px;color:#4a5568;">Complete sessions to see per-exercise history.</div>`;
+
+  const sessLog=done.slice(0,10).map(([ds,log])=>
+    `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #1a2535;">
+      <div>
+        <div style="font-size:12px;font-weight:700;">${fmtDate(ds)}</div>
+        <div style="font-size:10px;color:#4a5568;">${(log.exercises||[]).length} exercises</div>
+      </div>
+      <div style="font-size:11px;padding:3px 10px;border-radius:20px;font-weight:700;
+        background:${painBg(log.pain)};color:${painCol(log.pain)};border:1px solid ${painBorder(log.pain)};">
+        Pain ${log.pain}/10
+      </div>
+    </div>`
+  ).join('')||`<div style="font-size:12px;color:#4a5568;">No sessions yet. Start training!</div>`;
+
+  m.innerHTML=`<div class="page">
+    <div style="font-size:20px;font-weight:800;margin-bottom:12px;">Your Progress</div>
+    <div class="row" style="margin-bottom:12px;">
+      ${statBox('Streak',streak+'d','#34d399')}
+      ${statBox('Total',done.length,'#22d3ee')}
+      ${statBox('Avg Pain',avgPain,'#fb923c')}
+      ${statBox('Phase','P'+S.phase,pc.color)}
+    </div>
+    <!-- Backup card -->
+    <div class="card">
+      <div class="sec-title">Data & Backup</div>
+      <div style="font-size:12px;color:#4a5568;line-height:1.6;margin-bottom:14px;">
+        Your progress is stored locally on this device.
+        Export a backup to keep it safe or move it to another device.
+      </div>
+      <div style="font-size:11px;color:#4a5568;margin-bottom:12px;">
+        📦 ${Object.keys(S.log).length} sessions · Phase ${S.phase} · v${DATA_VERSION}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn btn-outline" onclick="exportData()"
+          style="border-color:#34d399;color:#34d399;font-size:13px;padding:12px;">
+          ⬇ Export Backup (.json)
+        </button>
+        <button class="btn btn-outline" onclick="importData()"
+          style="border-color:#818cf8;color:#818cf8;font-size:13px;padding:12px;">
+          ⬆ Restore from Backup
+        </button>
+        <button class="btn btn-outline" onclick="resetData()"
+          style="border-color:#f87171;color:#f87171;font-size:13px;padding:12px;">
+          ⚠ Reset All Data
+        </button>
+      </div>
+    </div>
+    <div class="card"><div class="sec-title">Exercise History</div>${exHist}</div>
+    <div class="card"><div class="sec-title">Recent Sessions</div>${sessLog}</div>
+  </div>`;
+}
+
+// ── SESSION ───────────────────────────────────────────────────────────────────
+const SEL_KEY='ar_session_v1';
+
+// Serialise SEL to localStorage (excludes timer handle which can't be serialised)
+function saveSession_state(){
+  try{
+    const snap={
+      exercises:SEL.exercises,
+      step:SEL.step,set:SEL.set,
+      mode:SEL.mode==='hold'?'exercise':SEL.mode, // resume holds from exercise screen
+      timer:SEL.timer,
+      pain:SEL.pain,
+      repsDone:SEL.repsDone,
+      pendingSet:SEL.pendingSet,
+      pendingStep:SEL.pendingStep,
+      savedAt:Date.now()
+    };
+    localStorage.setItem(SEL_KEY,JSON.stringify(snap));
+  }catch(e){}
+}
+
+function clearSession_state(){
+  try{localStorage.removeItem(SEL_KEY);}catch(e){}
+}
+
+function loadSession_state(){
+  try{
+    const r=localStorage.getItem(SEL_KEY);
+    if(!r)return null;
+    const snap=JSON.parse(r);
+    // Discard if older than 4 hours — stale session
+    if(!snap.savedAt||Date.now()-snap.savedAt>4*60*60*1000){
+      clearSession_state();return null;
+    }
+    if(!snap.exercises||!snap.exercises.length)return null;
+    return snap;
+  }catch(e){return null;}
+}
+
+let SEL={exercises:[],step:0,set:1,mode:'exercise',timer:0,timerHandle:null,pain:3,repsDone:0,pendingSet:1,pendingStep:0};
+
+function startSession(){
+  const exercises=S.plan.map(p=>{const ex=getEx(p.id);return ex?{...ex,reps:p.reps,sets:p.sets}:null;}).filter(Boolean);
+  if(!exercises.length)return;
+  SEL={exercises,step:0,set:1,mode:'exercise',timer:0,timerHandle:null,pain:3,repsDone:0,pendingSet:1,pendingStep:0};
+  saveSession_state();
+  showSession();
+}
+
+function resumeSession(){
+  const snap=loadSession_state();
+  if(!snap)return;
+  SEL={...snap,timerHandle:null};
+  showSession();
+}
+
+function showSession(){
+  h('nav').style.display='none';
+  h('hdr').style.display='none';
+  h('session-wrap').classList.add('visible');
+  drawSession();
+}
+
+function endSession(){
+  clearInterval(SEL.timerHandle);
+  clearSession_state();
+  h('session-wrap').classList.remove('visible');
+  h('session-wrap').innerHTML='';
+  h('nav').style.display='flex';
+  h('hdr').style.display='flex';
+  SEL={exercises:[],step:0,set:1,mode:'exercise',timer:0,timerHandle:null,pain:3,repsDone:0,pendingSet:1,pendingStep:0};
+}
+
+function saveSession(){
+  const pain=SEL.pain;
+  const td=today();
+  S.log[td]={done:true,pain,exercises:S.plan.map(p=>p.id)};
+  if(!S.prog)S.prog={};
+  S.plan.forEach(p=>{
+    if(!S.prog[p.id])S.prog[p.id]={dates:[],reps:p.reps};
+    if(!S.prog[p.id].dates.includes(td))S.prog[p.id].dates.push(td);
+    S.prog[p.id].reps=p.reps;
+  });
+  S.plan=S.plan.map(p=>({
+    ...p,
+    reps:pain>=7?Math.max(4,Math.round(p.reps*.8)):pain<=2?Math.min(30,p.reps+2):p.reps
+  }));
+  saveS(S);
+  endSession();
+  goTab('home');
+}
+
+function drawSession(){
+  const w=h('session-wrap');
+  if(SEL.mode==='done'){drawDone(w);return;}
+
+  const ex=SEL.exercises[SEL.step];
+  const total=SEL.exercises.length;
+  const ph=PHASES[S.phase-1];
+
+  // Overall progress: exercises done so far (partial credit within current exercise)
+  const pct=Math.round(((SEL.step)/total)*100);
+
+  // ── Header bar ──────────────────────────────────────────────────────
+  const topBar=`
+    <div style="height:3px;background:#2d3748;flex-shrink:0;">
+      <div style="height:100%;background:linear-gradient(90deg,#818cf8,#22d3ee);width:${pct}%;transition:width .5s;"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 20px;flex-shrink:0;border-bottom:1px solid #1a2535;">
+      <button onclick="exitSession()" style="background:#0d1520;border:1px solid #1a2535;color:#4a5568;font-size:12px;padding:6px 12px;border-radius:8px;">✕ Exit</button>
+      <div style="font-size:12px;color:#4a5568;font-weight:600;">Exercise ${SEL.step+1} of ${total}</div>
+    </div>`;
+
+  // ── REST screen ──────────────────────────────────────────────────────
+  if(SEL.mode==='rest'){
+    const isLastSet = SEL.pendingSet > ex.sets;
+    const isLastExercise = SEL.pendingStep >= SEL.exercises.length;
+    const nextLabel = isLastSet && !isLastExercise
+      ? `Next: ${SEL.exercises[SEL.pendingStep].name}`
+      : isLastSet && isLastExercise
+      ? 'Last exercise done!'
+      : `Next: Set ${SEL.pendingSet} of ${ex.sets}`;
+
+    w.innerHTML=topBar+`
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;text-align:center;">
+        <div style="font-size:11px;color:#4a5568;text-transform:uppercase;letter-spacing:.12em;margin-bottom:10px;">Rest</div>
+        <div id="timer-num" style="font-size:88px;font-weight:900;color:#22d3ee;font-variant-numeric:tabular-nums;line-height:1;">${SEL.timer}</div>
+        <div style="font-size:13px;color:#4a5568;margin-top:10px;margin-bottom:28px;">seconds</div>
+        <div style="background:#0d1520;border:1px solid #1a2535;border-radius:12px;padding:12px 20px;margin-bottom:24px;font-size:13px;color:#e8edf5;">
+          ${nextLabel}
+        </div>
+        <button onclick="skipRest()" style="background:none;border:1px solid #1a2535;color:#4a5568;font-size:12px;padding:10px 24px;border-radius:10px;width:100%;max-width:280px;">
+          Skip Rest
+        </button>
+      </div>`;
+    return;
+  }
+
+  // ── HOLD timer screen ────────────────────────────────────────────────
+  if(SEL.mode==='hold'){
+    // How many holds completed in this set so far
+    const holdsLeft = ex.reps - SEL.repsDone;
+    w.innerHTML=topBar+`
+      <div style="flex:1;display:flex;flex-direction:column;padding:20px 20px 32px;overflow-y:auto;-webkit-overflow-scrolling:touch;">
+        <div style="font-size:10px;color:${ph.color};font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;">${ex.name}</div>
+
+        <!-- Set + Rep context -->
+        <div style="display:flex;gap:8px;margin-bottom:20px;">
+          <div style="flex:1;background:#0d1520;border:1px solid #1a2535;border-radius:12px;padding:10px 6px;text-align:center;">
+            <div style="font-size:11px;color:#4a5568;margin-bottom:4px;">SET</div>
+            <div style="font-size:22px;font-weight:900;color:#a78bfa;">${SEL.set}<span style="font-size:13px;color:#4a5568;"> / ${ex.sets}</span></div>
+          </div>
+          <div style="flex:1;background:#0d1520;border:1px solid #1a2535;border-radius:12px;padding:10px 6px;text-align:center;">
+            <div style="font-size:11px;color:#4a5568;margin-bottom:4px;">HOLD</div>
+            <div style="font-size:22px;font-weight:900;color:#22d3ee;">${SEL.repsDone+1}<span style="font-size:13px;color:#4a5568;"> / ${ex.reps}</span></div>
+          </div>
+        </div>
+
+        <!-- Big countdown -->
+        <div style="text-align:center;padding:16px 0;margin-bottom:20px;">
+          <div style="font-size:11px;color:#fb923c;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;">Hold for</div>
+          <div id="timer-num" style="font-size:88px;font-weight:900;color:#fb923c;font-variant-numeric:tabular-nums;line-height:1;">${SEL.timer}</div>
+          <div style="font-size:13px;color:#4a5568;margin-top:6px;">seconds</div>
+        </div>
+
+        <!-- Dots showing progress through reps -->
+        <div style="display:flex;gap:6px;justify-content:center;margin-bottom:20px;">
+          ${Array.from({length:ex.reps},(_,i)=>`
+            <div style="width:12px;height:12px;border-radius:6px;background:${i<SEL.repsDone?'#34d399':i===SEL.repsDone?'#fb923c':'#2d3748'};
+              border:2px solid ${i===SEL.repsDone?'#fb923c':'transparent'};transition:background .3s;"></div>
+          `).join('')}
+        </div>
+
+        <div class="tip-box">💡 ${ex.tip}</div>
+      </div>`;
+    return;
+  }
+
+  // ── EXERCISE screen ──────────────────────────────────────────────────
+  // For hold-based exercises, show rep dots; for rep-based, show rep count
+  const isHold = ex.hold > 0;
+
+  // Rep dots for hold exercises (showing progress within set)
+  const repDots = isHold ? `
+    <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;">
+      ${Array.from({length:ex.reps},(_,i)=>`
+        <div style="width:14px;height:14px;border-radius:7px;
+          background:${i<SEL.repsDone?'#34d399':'#2d3748'};
+          border:2px solid ${i<SEL.repsDone?'#34d399':'#1a2535'};transition:background .3s;"></div>
+      `).join('')}
+    </div>` : '';
+
+  // Set dots showing overall set progress
+  const setDots = Array.from({length:ex.sets},(_,i)=>`
+    <div style="width:10px;height:10px;border-radius:5px;
+      background:${i<SEL.set-1?'#34d399':i===SEL.set-1?'#818cf8':'#2d3748'};
+      border:2px solid ${i===SEL.set-1?'#818cf8':'transparent'};"></div>
+  `).join('');
+
+  // What the main action button says
+  let btnLabel, btnCls;
+  if(isHold){
+    const holdsLeft = ex.reps - SEL.repsDone;
+    btnLabel = `▶ Start Hold ${SEL.repsDone+1} of ${ex.reps} &nbsp;·&nbsp; ${ex.hold}s`;
+    btnCls = 'btn-orange';
+  } else {
+    if(SEL.set < ex.sets){
+      btnLabel = `✓ Set ${SEL.set} Done → Rest`;
+    } else if(SEL.step+1 < total){
+      btnLabel = '✓ Set Done → Next Exercise';
+    } else {
+      btnLabel = '✓ Last Set Done → Finish';
+    }
+    btnCls = SEL.set < ex.sets ? 'btn-primary' : 'btn-green';
+  }
+
+  w.innerHTML=topBar+`
+    <div style="flex:1;padding:16px 20px 40px;overflow-y:auto;-webkit-overflow-scrolling:touch;">
+
+      <!-- Exercise name + phase label -->
+      <div style="font-size:10px;color:${ph.color};font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;">${ph.name} · Exercise ${SEL.step+1} of ${total}</div>
+      <div style="font-size:22px;font-weight:800;line-height:1.2;margin-bottom:8px;">${ex.name}</div>
+      <div style="font-size:13px;color:#4a5568;line-height:1.6;margin-bottom:18px;">${ex.desc}</div>
+
+      <!-- SET tracker -->
+      <div style="background:#0d1520;border:1px solid #1a2535;border-radius:14px;padding:14px 16px;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div style="font-size:11px;color:#4a5568;font-weight:700;text-transform:uppercase;letter-spacing:.08em;">Set</div>
+          <div style="font-size:20px;font-weight:900;color:#a78bfa;">${SEL.set} <span style="font-size:13px;color:#4a5568;">of ${ex.sets}</span></div>
+        </div>
+        <div style="display:flex;gap:6px;">${setDots}</div>
+      </div>
+
+      <!-- REPS / HOLDS tracker -->
+      <div style="background:#0d1520;border:1px solid #1a2535;border-radius:14px;padding:14px 16px;margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:${isHold?'10px':'0'};">
+          <div style="font-size:11px;color:#4a5568;font-weight:700;text-transform:uppercase;letter-spacing:.08em;">
+            ${isHold ? `Holds this set` : `Reps this set`}
+          </div>
+          <div style="font-size:20px;font-weight:900;color:#22d3ee;">
+            ${isHold ? `${SEL.repsDone} <span style="font-size:13px;color:#4a5568;">of ${ex.reps} done</span>` : `${ex.reps} <span style="font-size:13px;color:#4a5568;">reps</span>`}
+          </div>
+        </div>
+        ${isHold ? repDots : `<div style="font-size:11px;color:#4a5568;margin-top:6px;">Each rep: count to ${ex.reps > 10 ? 'your rhythm' : ex.reps} · slow and controlled</div>`}
+        ${isHold ? `<div style="font-size:11px;color:#fb923c;margin-top:8px;">Each hold: ${ex.hold} seconds · tap button to start timer</div>` : ''}
+      </div>
+
+      <div class="tip-box" style="margin-bottom:18px;">💡 ${ex.tip}</div>
+
+      <!-- Action button -->
+      <button class="btn ${btnCls}" onclick="${isHold?'doHold()':'nextSet()'}">
+        ${btnLabel}
+      </button>
+
+      ${!isHold && SEL.set===1 && SEL.step===0 ? `
+        <div style="font-size:11px;color:#4a5568;text-align:center;margin-top:10px;line-height:1.5;">
+          Complete all ${ex.reps} reps, then tap Done
+        </div>` : ''}
+    </div>`;
+}
+
+function clearTimer(){clearInterval(SEL.timerHandle);SEL.timerHandle=null;}
+
+function startCountdown(secs,onDone){
+  clearTimer();
+  SEL.timer=secs;
+  SEL.timerHandle=setInterval(()=>{
+    SEL.timer--;
+    const d=document.getElementById('timer-num');
+    if(d)d.textContent=SEL.timer;
+    if(SEL.timer<=0){clearTimer();onDone();}
+  },1000);
+}
+
+function doHold(){
+  const ex=SEL.exercises[SEL.step];
+  SEL.mode='hold';
+  saveSession_state();
+  drawSession();
+  startCountdown(ex.hold,()=>{
+    SEL.repsDone++;
+    if(SEL.repsDone>=ex.reps){
+      // All holds in this set complete — move to next set
+      SEL.repsDone=0;
+      SEL.mode='exercise';
+      saveSession_state();
+      doNextSet();
+    } else {
+      // More holds to do in this set
+      SEL.mode='exercise';
+      saveSession_state();
+      drawSession();
+    }
+  });
+}
+
+function skipRest(){clearTimer();SEL.mode='exercise';saveSession_state();drawSession();}
+
+function nextSet(){
+  SEL.repsDone=0;
+  doNextSet();
+}
+
+function doNextSet(){
+  const ex=SEL.exercises[SEL.step];
+  if(SEL.set<ex.sets){
+    const ns=SEL.set+1;
+    SEL.pendingSet=ns; SEL.pendingStep=SEL.step;
+    SEL.mode='rest'; saveSession_state(); drawSession();
+    startCountdown(30,()=>{SEL.set=ns;SEL.repsDone=0;SEL.mode='exercise';saveSession_state();drawSession();});
+  } else {
+    const ns=SEL.step+1;
+    if(ns<SEL.exercises.length){
+      SEL.pendingSet=1; SEL.pendingStep=ns;
+      SEL.mode='rest'; saveSession_state(); drawSession();
+      startCountdown(30,()=>{SEL.step=ns;SEL.set=1;SEL.repsDone=0;SEL.mode='exercise';saveSession_state();drawSession();});
+    } else {
+      clearTimer();SEL.mode='done';saveSession_state();drawSession();
+    }
+  }
+}
+
+
+function drawDone(w){
+  const pain=SEL.pain;
+  const msg=pain<=2?{t:'Excellent! Load will increase slightly.',c:'#34d399'}
+           :pain>=7?{t:'High pain noted. Load will be reduced.',c:'#f87171'}
+           :        {t:'Good work. Current intensity continues.',c:'#fbbf24'};
+  w.innerHTML=`
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      padding:32px 24px;text-align:center;">
+      <div style="font-size:56px;margin-bottom:16px;">🎉</div>
+      <div style="font-size:24px;font-weight:800;color:#34d399;margin-bottom:6px;">Session Complete!</div>
+      <div style="font-size:13px;color:#4a5568;margin-bottom:28px;">How much pain did you feel overall?</div>
+      <div style="width:100%;max-width:320px;margin-bottom:20px;">
+        <div id="pain-disp" style="font-size:56px;font-weight:900;color:${painCol(pain)};font-variant-numeric:tabular-nums;margin-bottom:4px;">
+          ${pain}<span style="font-size:22px;color:#4a5568;">/10</span>
+        </div>
+        <div style="font-size:11px;color:#4a5568;margin-bottom:14px;">
+          ${pain<=2?'No pain':''}${pain>=3&&pain<=4?'Mild':''}${pain>=5&&pain<=6?'Moderate':''}${pain>=7?'Significant':''}
+        </div>
+        <input type="range" min="0" max="10" value="${pain}" id="pain-slider" oninput="updatePainDisp(this.value)"
+          style="width:100%;"/>
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:#4a5568;margin-top:8px;">
+          <span>No pain</span><span>Moderate</span><span>Severe</span>
+        </div>
+      </div>
+      <div id="pain-msg" style="background:#0d1520;border:1px solid ${msg.c}28;border-radius:12px;
+        padding:12px 16px;width:100%;max-width:320px;margin-bottom:24px;font-size:12px;color:${msg.c};line-height:1.6;">
+        ${msg.t}
+      </div>
+      <button class="btn btn-primary" style="max-width:320px;" onclick="saveSession()">SAVE & FINISH →</button>
+    </div>`;
+}
+
+function updatePainDisp(v){
+  v=parseInt(v); SEL.pain=v;
+  const d=document.getElementById('pain-disp');
+  const m=document.getElementById('pain-msg');
+  const labels=['No pain','','Mild','Mild','Moderate','Moderate','Moderate','Significant','Significant','Significant','Severe'];
+  if(d){
+    d.style.color=painCol(v);
+    d.innerHTML=`${v}<span style="font-size:22px;color:#4a5568;">/10</span>`;
+    const sub=d.nextElementSibling;
+    if(sub)sub.textContent=labels[v]||'';
+  }
+  if(m){
+    const msg=v<=2?{t:'Excellent! Load will increase slightly.',c:'#34d399'}
+              :v>=7?{t:'High pain noted. Load will be reduced.',c:'#f87171'}
+              :     {t:'Good work. Current intensity continues.',c:'#fbbf24'};
+    m.style.color=msg.c;m.style.borderColor=msg.c+'28';m.textContent=msg.t;
+  }
+}
+
+
+function exitSession(){
+  if(confirm('Exit session? Progress will not be saved.')){clearTimer();endSession();goTab('home');}
+}
+
+// ── PHASE ADVANCE ─────────────────────────────────────────────────────────────
+function advancePhase(){
+  if(S.phase>=4)return;
+  S.phase++;
+  S.plan=buildPlan(S.phase);
+  saveS(S);
+  openExId=null;
+  render();
+}
+
+
+// ── BACKUP / RESTORE ──────────────────────────────────────────────────────────
+function exportData(){
+  const payload={_version:DATA_VERSION,exportedAt:new Date().toISOString(),...S};
+  const json=JSON.stringify(payload,null,2);
+  const blob=new Blob([json],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='achilles-rehab-backup-'+today()+'.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('✓ Backup saved to your Downloads');
+}
+
+function importData(){
+  const input=document.createElement('input');
+  input.type='file';
+  input.accept='.json,application/json';
+  input.onchange=e=>{
+    const file=e.target.files[0];
+    if(!file)return;
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      try{
+        const parsed=JSON.parse(ev.target.result);
+        if(!parsed.log||!parsed.plan){
+          showToast('✗ Invalid backup file');return;
+        }
+        const migrated=migrateS(parsed);
+        S=migrated;
+        saveS(S);
+        goTab('stats');
+        showToast('✓ Data restored — '+Object.keys(S.log).length+' sessions loaded');
+      }catch(err){
+        showToast('✗ Could not read file: '+err.message);
+      }
+    };
+    reader.readAsText(file);
+  };
+  document.body.appendChild(input);
+  input.click();
+  document.body.removeChild(input);
+}
+
+function resetData(){
+  if(!confirm('Reset ALL data? This cannot be undone.\n\nExport a backup first if you want to keep your progress.'))return;
+  S=migrateS({phase:1,log:{},plan:buildPlan(1),prog:{}});
+  saveS(S);
+  goTab('home');
+  showToast('Data reset. Fresh start!');
+}
+
+let _toastTimer=null;
+function showToast(msg){
+  let t=document.getElementById('toast');
+  if(!t){
+    t=document.createElement('div');
+    t.id='toast';
+    t.style.cssText='position:fixed;bottom:90px;left:50%;transform:translateX(-50%);'+
+      'background:#1e293b;color:#e8edf5;padding:10px 20px;border-radius:20px;'+
+      'font-size:13px;font-weight:600;z-index:999;border:1px solid #334155;'+
+      'max-width:300px;text-align:center;pointer-events:none;transition:opacity .3s;';
+    document.body.appendChild(t);
+  }
+  t.textContent=msg;
+  t.style.opacity='1';
+  clearTimeout(_toastTimer);
+  _toastTimer=setTimeout(()=>{t.style.opacity='0';},2800);
+}
+
+// ── SERVICE WORKER ────────────────────────────────────────────────────────────
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+// ── BOOT ─────────────────────────────────────────────────────────────────────
+// Check if there's an interrupted session — if so resume it automatically
+(function(){
+  const snap=loadSession_state();
+  if(snap&&snap.mode!=='done'){
+    // Show home first so back state is correct, then auto-resume
+    goTab('home');
+    // Small delay so DOM is ready
+    setTimeout(()=>resumeSession(),100);
+  } else {
+    goTab('home');
+  }
+})();
+</script>
+</body>
+</html>
